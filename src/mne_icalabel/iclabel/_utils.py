@@ -15,10 +15,12 @@ if TYPE_CHECKING:
 def _mne_to_eeglab_locs(raw: BaseRaw, picks: list[str]) -> tuple[NDArray, NDArray]:
     """Convert montage positions to EEGLAB topographic coordinates.
 
-    MNE head coordinates point right, anterior, and up. The EEGLAB
-    Cartesian convention used here points anterior, left, and up, so the
-    transform maps ``(x, y, z)`` to ``(y, -x, z)`` with the montage origin
-    unchanged. Zero topographic angle points toward the nose.
+    The MNE head origin is the projection of the nasion onto the line
+    joining the preauricular points. That montage origin is also the
+    center used for the spherical conversion. MNE head axes point right,
+    anterior, and up, while EEGLAB axes here point anterior, left, and up.
+    The transform maps ``(x, y, z)`` to ``(y, -x, z)``, and zero topographic
+    angle points toward the nose.
 
     Parameters
     ----------
@@ -32,7 +34,8 @@ def _mne_to_eeglab_locs(raw: BaseRaw, picks: list[str]) -> tuple[NDArray, NDArra
     -------
     rd : ndarray, shape (1, n_channels)
         Normalized topographic radius of each channel. A point directly
-        above the origin has radius 0, and the horizontal plane has radius 0.5.
+        above the origin has radius 0. The horizontal plane has radius 0.5,
+        and positions below it have larger radii.
     th : ndarray, shape (1, n_channels)
         Topographic angle of each channel in degrees, positive clockwise
         when viewed from above.

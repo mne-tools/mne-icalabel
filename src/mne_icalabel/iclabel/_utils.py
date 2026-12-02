@@ -13,12 +13,12 @@ if TYPE_CHECKING:
 
 
 def _mne_to_eeglab_locs(raw: BaseRaw, picks: list[str]) -> tuple[NDArray, NDArray]:
-    """Obtain EEGLab-like spherical coordinate from EEG channel positions.
+    """Convert montage positions to EEGLAB topographic coordinates.
 
-    TODO: @JACOB:
-    - Where is (0,0,0) defined in MNE vs EEGLab?
-    - some text description of how the sphere coordinates differ between MNE
-    and EEGLab.
+    MNE head coordinates point right, anterior, and up. The EEGLAB
+    Cartesian convention used here points anterior, left, and up, so the
+    transform maps ``(x, y, z)`` to ``(y, -x, z)`` with the montage origin
+    unchanged. Zero topographic angle points toward the nose.
 
     Parameters
     ----------
@@ -30,10 +30,12 @@ def _mne_to_eeglab_locs(raw: BaseRaw, picks: list[str]) -> tuple[NDArray, NDArra
 
     Returns
     -------
-    Rd : np.array of shape (1, n_channels)
-        Angle in spherical coordinates of each EEG channel.
-    Th : np.array of shape (1, n_channels)
-        Degree in spherical coordinates of each EEG channel.
+    rd : ndarray, shape (1, n_channels)
+        Normalized topographic radius of each channel. A point directly
+        above the origin has radius 0, and the horizontal plane has radius 0.5.
+    th : ndarray, shape (1, n_channels)
+        Topographic angle of each channel in degrees, positive clockwise
+        when viewed from above.
     """
     # get the channel position dictionary
     montage = raw.copy().pick(picks).get_montage()
@@ -55,11 +57,8 @@ def _mne_to_eeglab_locs(raw: BaseRaw, picks: list[str]) -> tuple[NDArray, NDArra
     # get locations as a 2D array
     locs = np.vstack(list(ch_pos.values()))
 
-    # Obtain cartesian coordinates
+    # Rotate MNE head axes to the EEGLAB Cartesian convention.
     x = locs[:, 1]
-
-    # be mindful of the nose orientation in eeglab and mne
-    # TODO: @Jacob, please expand on this.
     y = -1 * locs[:, 0]
     # see https://github.com/mne-tools/mne-python/blob/24377ad3200b6099ed47576e9cf8b27578d571ef/mne/io/eeglab/eeglab.py#L105  # noqa
     z = locs[:, 2]

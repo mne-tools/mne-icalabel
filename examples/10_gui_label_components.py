@@ -60,9 +60,13 @@ ica.fit(filt_raw)
 # ------------------------------------
 # The GUI will modify the ICA instance in place, and add the
 # labels of each component to the ``labels_`` attribute. The
-# GUI will show features of the ICA components similar to the
-# :func:`mne.viz.plot_ica_properties` function. It will also provide an
-# interface to label each ICA component into one of seven categories:
+# GUI shows the topographic map, power spectrum, and source time series
+# of the selected component. To see the epochs image, evoked response,
+# and epoch variance, open the separate properties figure with
+# :meth:`mne.preprocessing.ICA.plot_properties`, for example
+# ``ica.plot_properties(raw, picks=[0])``.
+#
+# The GUI provides seven component labels:
 #
 # - Brain
 # - Muscle

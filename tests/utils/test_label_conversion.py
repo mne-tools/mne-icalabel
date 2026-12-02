@@ -29,3 +29,17 @@ def test_existing_labels_keep_their_precedence():
     assert _labels_by_component(labels) == {0: "brain", 1: "muscle"}
     assert _labels_by_component({}) == {}
     assert _labels_by_component(None) == {}
+
+
+def test_empty_gui_selection_preserves_existing_labels():
+    """Saving an empty selection retains pre-existing keys and component order."""
+    labels = {"eog": [2, 0], "unrecognized": [1]}
+
+    _merge_ica_labels(labels, {})
+
+    assert list(labels)[:2] == ["eog", "unrecognized"]
+    assert labels["eog"] == [2, 0]
+    assert labels["unrecognized"] == [1]
+    assert all(
+        labels[label] == [] for label in ICA_LABELS_TO_MNE.values() if label != "eog"
+    )

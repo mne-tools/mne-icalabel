@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from mne.utils import _check_pandas_installed
 
-from ..config import ICA_LABELS_TO_MNE
+from .._labels import _labels_by_component
 from ..iclabel._config import ICLABEL_STRING_TO_NUMERICAL
 from ..utils._imports import import_optional_dependency
 
@@ -56,13 +56,9 @@ def write_components_tsv(ica: ICA, fname: str | Path):
     ic_type = ["n/a"] * ica.n_components_
 
     # extract the component labels if they are present in the ICA instance
-    if ica.labels_:
-        for label, comps in ica.labels_.items():
-            this_status = "good" if label == "brain" else "bad"
-            if label in ICA_LABELS_TO_MNE.values():
-                for comp in comps:
-                    status[comp] = this_status
-                    ic_type[comp] = label
+    for component, label in _labels_by_component(ica.labels_).items():
+        status[component] = "good" if label == "brain" else "bad"
+        ic_type[component] = label
 
     # Create TSV.
     tsv_data = pd.DataFrame(

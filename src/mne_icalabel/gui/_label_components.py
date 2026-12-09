@@ -21,6 +21,7 @@ from qtpy.QtWidgets import (
     QWidget,
 )
 
+from mne_icalabel._labels import _merge_ica_labels
 from mne_icalabel.config import ICA_LABELS_TO_MNE
 
 if TYPE_CHECKING:
@@ -66,22 +67,7 @@ class ICAComponentLabeler(QMainWindow):
 
     def _save_labels(self) -> None:
         """Save the selected labels to the ICA instance."""
-        # convert the dict[int, str] to dict[str, list[int]] with the key as
-        # 'label' and value as a list of component indices.
-        labels2save: dict[str, list[int]] = {key: [] for key in self.labels}
-        for component, label in self.selected_labels.items():
-            labels2save[label].append(component)
-        # sanity-check: uniqueness
-        assert all(len(elt) == len(set(elt)) for elt in labels2save.values())
-
-        for label, comp_list in labels2save.items():
-            mne_label = ICA_LABELS_TO_MNE[label]
-            if mne_label not in self._ica.labels_:
-                self._ica.labels_[mne_label] = comp_list
-                continue
-            for comp in comp_list:
-                if comp not in self._ica.labels_[mne_label]:
-                    self._ica.labels_[mne_label].append(comp)
+        _merge_ica_labels(self._ica.labels_, self.selected_labels)
 
     # - UI --------------------------------------------------------------------
     def _load_ui(self) -> None:

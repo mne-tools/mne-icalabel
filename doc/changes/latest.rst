@@ -19,3 +19,5 @@ Version 0.11
 
 - Raise an informative error when ICLabel is used on an ICA fitted on non-EEG channels, e.g. on
   combined MEG and EEG data (:issue:`133` by `Rafat Hossain`_)
+- Share ICA label conversion between GUI saving and TSV export
+  (:issue:`81` by `Zuolin Cheng`_)
